@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>خوش‌پوش ملایر</title>
+
+  <!-- برای موبایل و ریسپانسیو -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- برای PWA -->
+  <meta name="theme-color" content="#FFD700">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #1A1A2E;
+      color: #FFD700;
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+    }
+
+    header {
+      background-color: #0F3460;
+      padding: 20px;
+      text-align: center;
+    }
+
+    nav {
+      text-align: center;
+      background-color: #16213E;
+      padding: 15px;
+    }
+
+    nav a {
+      margin: 0 15px;
+      color: #FFD700;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    section {
+      padding: 40px 20px;
+      text-align: center;
+      display: none;
+    }
+
+    .gallery {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .gallery img {
+      width: 200px;
+      height: 260px;
+      border: 2px solid #FFD700;
+      border-radius: 10px;
+      transition: transform 0.3s;
+      cursor: pointer;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery img:hover {
+      transform: scale(1.05);
+    }
+
+    #fullscreen {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    #fullscreen img {
+      max-width: 85vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border: 3px solid #FFD700;
+      border-radius: 10px;
+    }
+
+    #cart-box {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background-color: #FFD700;
+      color: #1A1A2E;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 10000;
+    }
+
+    .btn {
+      background: #FFD700;
+      color: #1A1A2E;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 6px;
+      display: inline-block;
+      font-size: 13px;
+    }
+
+    input, select {
+      padding: 10px;
+      width: 250px;
+      border-radius: 8px;
+      border: 1px solid #FFD700;
+      margin-bottom: 10px;
+    }
+
+    .product-item {
+      border: 1px solid #FFD700;
+      border-radius: 10px;
+      padding: 10px;
+      position: relative;
+    }
+
+    .menu-btn {
+      background: transparent;
+      border: none;
+      color: #FFD700;
+      cursor: pointer;
+      font-size: 18px;
+      margin-right: 8px;
+    }
+
+    .product-item .menu-btn {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+    }
+
+    /* موبایل */
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 20px;
+      }
+
+      nav {
+        padding: 10px;
+      }
+
+      nav a {
+        display: block;
+        margin: 8px 0;
+      }
+
+      section {
+        padding: 20px 10px;
+      }
+
+      .gallery {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .gallery img {
+        width: 90%;
+        height: auto;
+      }
+
+      #cart-box {
+        top: 10px;
+        left: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .btn {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+
+      input, select {
+        width: 90%;
+      }
+    }
+
+    /* تبلت */
+    @media (min-width: 600px) and (max-width: 900px) {
+      nav a {
+        margin: 0 10px;
+      }
+
+      .gallery img {
+        width: 45%;
+        height: auto;
+      }
+
+      section {
+        padding: 30px 15px;
+      }
+
+      input, select {
+        width: 300px;
+      }
+    }
+
+    /* لپ‌تاپ و دسکتاپ */
+    @media (min-width: 900px) {
+      .gallery img {
+        width: 200px;
+        height: 260px;
+      }
+
+      input, select {
+        width: 250px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>خوش‌پوش ملایر</h1>
+</header>
+<nav>
+  <a onclick="showSection('manto')">مانتو</a>
+  <a onclick="showSection('coat')">کت</a>
+  <a onclick="showSection('shomiz')">شومیز</a>
+  <a onclick="showSection('dok')">دوک نخ</a>
+  <a onclick="showSection('email')">ایمیل</a>
+  <a onclick="showSection('cart-page')">سبد خرید</a>
+</nav>
+
+<div id="cart-box" onclick="showSection('cart-page')">
+  🛒 سبد خرید: <span id="cart-count">0</span>
+</div>
+
+<div id="fullscreen" onclick="this.style.display='none'">
+  <img id="full-img">
+</div>
+
+<!-- دکمه نصب اپ -->
+<button id="installAppBtn"
+        onclick="installApp()"
+        style="display:none; position:fixed; bottom:20px; right:20px;
+               background:#FFD700; color:#1A1A2E; padding:10px 20px;
+               border-radius:10px; font-weight:bold; z-index:9999;">
+  نصب اپ
+</button>
+
+<section id="manto">
+  <h2>مانتو</h2>
+  <div class="gallery" id="manto-gallery">
+    <div class="product-item">
+      <button class="menu-btn" onclick="requestDeleteProduct(this)">⋮</button>
+      <img src="manteau.png" onclick="openFull('manteau.png')">
+      <div class="price">۲,۵۰۰,۰۰۰ تومان</div>
+      <div class="btn" onclick="addToCart('مانتو',2500000)">افزودن به سبد خرید</div>
+    </div>
+  </div>
+</section>
+
+<section id="coat">
+  <h2>کت</h2>
+  <div class="gallery" id="coat-gallery">
+    <div class="product-item">
+      <button class="menu-btn" onclick="requestDeleteProduct(this)">⋮</button>
+      <img src="coat-set.png" onclick="openFull('coat-set.png')">
+      <div class="price">۳,۰۰۰,۰۰۰ تومان</div>
+      <div class="btn" onclick="addToCart('کت و شلوار',3000000)">افزودن به سبد خرید</div>
+    </div>
+  </div>
+</section>
+
+<section id="shomiz">
+  <h2>شومیز</h2>
+  <div class="gallery" id="shomiz-gallery">
+    <div class="product-item">
+      <button class="menu-btn" onclick="requestDeleteProduct(this)">⋮</button>
+      <img src="shomiz.png" onclick="openFull('shomiz.png')">
+      <div class="price">۹۰۰,۰۰۰ تومان</div>
+      <div class="btn" onclick="addToCart('شومیز مدل ۱',900000)">افزودن به سبد خرید</div>
+    </div>
+  </div>
+</section>
+
+<section id="dok">
+  <h2>دوک نخ</h2>
+  <div class="gallery" id="dok-gallery">
+    <div class="product-item">
+      <button class="menu-btn" onclick="requestDeleteProduct(this)">⋮</button>
+      <img src="dok.png" onclick="openFull('dok.png')">
+      <div class="price">۲۱۰,۰۰۰ تومان</div>
+      <div class="btn" onclick="addToCart('دوک نخ',210000)">افزودن به سبد خرید</div>
+    </div>
+  </div>
+</section>
+
+<section id="email">
+  <h2>ورود ایمیل</h2>
+  <input id="emailInput" type="email" placeholder="ایمیل را وارد کنید">
+  <div class="btn" onclick="checkEmail()">تایید</div>
+  <p id="emailMessage"></p>
+</section>
+
+<section id="add-product" style="display:none;">
+  <h2>افزودن محصول جدید</h2>
+  <input id="newName" type="text" placeholder="نام محصول"><br>
+  <input id="newPrice" type="number" placeholder="قیمت محصول"><br>
+  <input id="newImage" type="text" placeholder="نام فایل عکس"><br>
+
+  <select id="sectionSelect" onchange="onSectionChange()">
+    <option value="manto-gallery">مانتو</option>
+    <option value="coat-gallery">کت</option>
+    <option value="shomiz-gallery">شومیز</option>
+    <option value="dok-gallery">دوک نخ</option>
+    <option value="new-section">➕ افزودن قسمت جدید</option>
+  </select>
+
+  <input id="newSectionName" type="text" placeholder="نام قسمت جدید" style="display:none;"><br>
+
+  <div class="btn" onclick="addNewProduct()">افزودن محصول</div>
+  <p id="addMessage"></p>
+</section>
+
+<section id="cart-page">
+  <h2>سبد خرید</h2>
+  <div id="cart-items"></div>
+  <h3>جمع کل: <span id="total-price">0</span> تومان</h3>
+</section>
+
+<script>
+  var cart = [];
+  var isAdmin = false;
+  var deferredPrompt = null;
+
+  window.onload = function () {
+    showSection('manto');
+  };
+
+  function showSection(id) {
+    document.querySelectorAll("section").forEach(function (sec) {
+      sec.style.display = "none";
+    });
+    var target = document.getElementById(id);
+    if (target) target.style.display = "block";
+  }
+function openFull(src) {
+    document.getElementById('full-img').src = src;
+    document.getElementById('fullscreen').style.display = 'flex';
+  }
+
+  function addToCart(name, price) {
+    var item = cart.find(function (p) { return p.name === name; });
+    if (item) item.count++;
+    else cart.push({ name: name, price: price, count: 1 });
+    updateCart();
+  }
+
+  function updateCart() {
+    var html = "";
+    var total = 0;
+
+    cart.forEach(function (item, i) {
+      html +=
+        '<div style="margin:10px; padding:10px; border:1px solid #FFD700; border-radius:8px;">' +
+          '<strong>' + item.name + '</strong><br>' +
+          'قیمت واحد: ' + item.price + ' تومان<br>' +
+          '<div style="margin-top:8px;">' +
+            '<button onclick="decrease(' + i + ')">➖</button>' +
+            '<span style="margin:0 10px;">' + item.count + '</span>' +
+            '<button onclick="increase(' + i + ')">➕</button>' +
+          '</div>' +
+        '</div>';
+      total += item.price * item.count;
+    });
+
+    document.getElementById('cart-items').innerHTML = html;
+    document.getElementById('total-price').innerHTML = total;
+    document.getElementById('cart-count').innerHTML = cart.length;
+  }
+
+  function increase(i) {
+    cart[i].count++;
+    updateCart();
+  }
+
+  function decrease(i) {
+    cart[i].count--;
+    if (cart[i].count === 0) cart.splice(i, 1);
+    updateCart();
+  }
+
+  function checkEmail() {
+    var email = document.getElementById("emailInput").value;
+    var msg = document.getElementById("emailMessage");
+
+    if (email === "mmom26326@gmail.com") {
+      isAdmin = true;
+      msg.style.color = "#00ff00";
+      msg.innerHTML = "ایمیل تایید شد!";
+      document.getElementById("add-product").style.display = "block";
+    } else {
+      isAdmin = false;
+      msg.style.color = "red";
+      msg.innerHTML = "ایمیل اشتباه است.";
+      document.getElementById("add-product").style.display = "none";
+    }
+  }
+
+  function onSectionChange() {
+    var sel = document.getElementById("sectionSelect");
+    var input = document.getElementById("newSectionName");
+    input.style.display = sel.value === "new-section" ? "block" : "none";
+  }
+
+  function createNewSection(name) {
+    var id = "sec-" + Date.now();
+    var galleryId = id + "-gallery";
+
+    var nav = document.querySelector("nav");
+    var a = document.createElement("a");
+    a.textContent = name;
+    a.onclick = function () { showSection(id); };
+    nav.insertBefore(a, nav.lastElementChild);
+
+    var sec = document.createElement("section");
+    sec.id = id;
+    sec.innerHTML =
+      '<h2>' + name + '</h2>' +
+      '<div class="gallery" id="' + galleryId + '"></div>';
+
+    document.body.insertBefore(sec, document.getElementById("cart-page"));
+
+    var sel = document.getElementById("sectionSelect");
+    var opt = document.createElement("option");
+    opt.value = galleryId;
+    opt.textContent = name;
+    sel.appendChild(opt);
+
+    return galleryId;
+  }
+
+  function addNewProduct() {
+    if (!isAdmin) {
+      alert("اجازه ندارید");
+      return;
+    }
+
+    var name = document.getElementById("newName").value;
+    var price = document.getElementById("newPrice").value;
+    var image = document.getElementById("newImage").value;
+    var section = document.getElementById("sectionSelect").value;
+    var newSectionName = document.getElementById("newSectionName").value;
+
+    if (!name || !price || !image) {
+      document.getElementById("addMessage").innerHTML = "همه فیلدها لازم است";
+      return;
+    }
+
+    if (section === "new-section") {
+      if (!newSectionName.trim()) {
+        document.getElementById("addMessage").innerHTML = "نام قسمت جدید لازم است";
+        return;
+      }
+      section = createNewSection(newSectionName.trim());
+    }
+
+    var gallery = document.getElementById(section);
+gallery.innerHTML +=
+      '<div class="product-item">' +
+        '<button class="menu-btn" onclick="requestDeleteProduct(this)">⋮</button>' +
+        '<img src="' + image + '" onclick="openFull(\'' + image + '\')">' +
+        '<div class="price">' + price + ' تومان</div>' +
+        '<div class="btn" onclick="addToCart(\'' + name + '\',' + price + ')">افزودن به سبد خرید</div>' +
+      '</div>';
+
+    document.getElementById("addMessage").innerHTML = "محصول اضافه شد!";
+  }
+
+  function requestDeleteProduct(btn) {
+    if (!isAdmin) {
+      alert("اجازه ندارید");
+      return;
+    }
+    if (!confirm("آیا اجازه حذف کردن می‌دهید؟")) return;
+    btn.parentElement.remove();
+  }
+
+  /* ثبت سرویس‌ورکر */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker
+        .register("sw.js")
+        .catch(function (err) {
+          console.log("SW error:", err);
+        });
+    });
+  }
+
+  /* پیشنهاد نصب اپ */
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("installAppBtn").style.display = "block";
+  });
+
+  function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () {
+      deferredPrompt = null;
+      document.getElementById("installAppBtn").style.display = "none";
+    });
+  }
+</script>
+
+</body>
+</html>
